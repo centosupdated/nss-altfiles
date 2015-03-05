@@ -1,0 +1,55 @@
+From c160dba6d9704a34fd6c067b78fdf7a9ff9d53dc Mon Sep 17 00:00:00 2001
+From: Colin Walters <walters@verbum.org>
+Date: Tue, 17 Dec 2013 17:29:24 -0500
+Subject: [PATCH] build-sys: Honor --libdir
+
+This is necessary for Red Hat Enterprise Linux and Debian; which have
+"multilib" and "multiarch" respectively that use e.g. /usr/lib64 and
+/usr/lib/i386-linux-gnu directories.
+---
+ Makefile  | 5 +++--
+ configure | 5 +++++
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index 6453335..8d9b7d2 100644
+--- a/Makefile
++++ b/Makefile
+@@ -3,6 +3,7 @@
+ #
+ 
+ -include config.mk
++LIBDIR ?= $(PREFIX)/lib
+ 
+ O := files-pwd.o \
+      files-grp.o \
+@@ -43,8 +44,8 @@ distclean: clean
+ 	$(RM) config.mk
+ 
+ install: $T
+-	install -m 755 -d $(DESTDIR)$(PREFIX)/lib
+-	install -m 755 $T $(DESTDIR)$(PREFIX)/lib
++	install -m 755 -d $(DESTDIR)$(LIBDIR)
++	install -m 755 $T $(DESTDIR)$(LIBDIR)
+ 
+ export VERSION
+ dist:
+diff --git a/configure b/configure
+index 9adc773..3336c3d 100755
+--- a/configure
++++ b/configure
+@@ -49,6 +49,11 @@ for var in "$@" ; do
+ 			echo "Setting PREFIX=${var}"
+ 			echo "PREFIX := ${var}" >> config.mk
+ 			;;
++		--libdir=*)
++			var=`echo "${var}" | sed 's/^--libdir=//'`
++			echo "Setting LIBDIR=${var}"
++			echo "LIBDIR := ${var}" >> config.mk
++			;;
+ 		--datadir=*)
+ 			var=`echo "${var}" | sed 's/^--datadir=//'`
+ 			echo "Setting DATADIR=${var}"
+-- 
+1.8.3.1
+
