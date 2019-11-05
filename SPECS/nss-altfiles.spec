@@ -4,12 +4,13 @@
 Summary: NSS module to look up users in /usr/lib/passwd too
 Name: nss-altfiles
 Version: 2.18.1
-Release: 10%{?dist}
+Release: 12%{?dist}
 #VCS: https://github.com/aperezdc/nss-altfiles
 Source0: https://github.com/aperezdc/nss-altfiles/archive/v%{version}.tar.gz
 # From pull request: https://github.com/marineam/nss-altfiles/commit/dda5073238b88b4537f2d2707b0ef67bdd11fe06
 # FIXME: Change nss-altfiles to not use glibc internal symbols
 #Patch0: 0001-Explicitly-link-to-libc.patch
+Patch1: ldflags.patch
 License: LGPLv2+
 URL: https://github.com/aperezdc/nss-altfiles
 
@@ -23,7 +24,7 @@ in %{prefix}/lib/passwd, similarly, groups in %{prefix}/lib/group.
 %autosetup
 
 %build
-./configure --prefix=%{_prefix} --libdir=%{_libdir} CFLAGS="%{optflags}"
+./configure --prefix=%{_prefix} --libdir=%{_libdir} CFLAGS="%{optflags}" LDFLAGS="%{build_ldflags}"
 make %{?_smp_mflags}
 
 %install
@@ -38,6 +39,10 @@ make install DESTDIR=$RPM_BUILD_ROOT
 %postun -p /sbin/ldconfig
 
 %changelog
+* Tue Apr 02 2019 Colin Walters <walters@redhat.com> - 2.18.1-12
+- Add system LDFLAGS
+- Resolves: rhbz#1630609
+
 * Thu Aug 03 2017 Fedora Release Engineering <releng@fedoraproject.org> - 2.18.1-10
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_27_Binutils_Mass_Rebuild
 
